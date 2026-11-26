@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Ring op</title>
+<style>
+  :root { --bg: #f3f4f7; --ink: #161922; --muted: #5d6472; --call: #157a43; --call-ink: #ffffff; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111319; --ink: #eef0f5; --muted: #a0a7b5; --call: #2fa866; --call-ink: #07170e; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; }
+  .num { font-size: 40px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  a.call { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 420px; min-height: 84px; border-radius: 16px; background: var(--call); color: var(--call-ink); font-size: 26px; font-weight: 700; text-decoration: none; }
+  a.call:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  p { margin: 0; color: var(--muted); font-size: 15px; max-width: 420px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="num" id="num"></div>
+  <a class="call" id="call" hidden>Ring op</a>
+  <p id="msg">Intet nummer i linket.</p>
+<script>
+(function () {
+  var num = document.getElementById('num'), call = document.getElementById('call'), msg = document.getElementById('msg');
+  var auto = false;
+  function show() {
+    var raw = '';
+    try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    raw = raw.replace(/[\s-]/g, '');
+    if (!/^\+?\d{6,15}$/.test(raw)) { num.textContent = ''; call.hidden = true; msg.textContent = 'Intet nummer i linket.'; return; }
+    var m = /^\+45(\d{8})$/.exec(raw);
+    num.textContent = m ? m[1].replace(/(\d\d)(?=\d)/g, '$1 ') : raw;
+    call.href = 'tel:' + raw;
+    call.hidden = false;
+    msg.textContent = 'Luk fanen, når du har ringet, og gå tilbage til ringelisten.';
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (touch && !auto) { auto = true; setTimeout(function () { location.href = 'tel:' + raw; }, 150); }
+  }
+  window.addEventListener('hashchange', function () { auto = false; show(); });
+  show();
+})();
+</script>
+</body>
+</html>
